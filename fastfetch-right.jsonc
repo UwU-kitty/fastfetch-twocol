@@ -1,0 +1,122 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "none"
+    },
+    "display": {
+        "separator": ": ",
+        "size": {
+            "binaryPrefix": "iec"
+        }
+    },
+    "modules": [
+        // 4. CPU
+        {
+            "type": "cpu",
+            "key": " ",
+            "format": "@@BOX:cyan:{name}@@"
+        },
+        {
+            "type": "cpu",
+            "key": "Freq",
+            "format": "{freq-max}"
+        },
+        {
+            "type": "cpu",
+            "key": "Temp",
+            "temp": true,
+            "format": "{temperature}"
+        },
+        { "type": "custom", "key": " ", "format": "@@END@@" },
+
+        // 5. GPU
+        {
+            "type": "gpu",
+            "key": " ",
+            "format": "@@BOX:magenta:{name}@@"
+        },
+        {
+            "type": "gpu",
+            "key": "Freq",
+            "driverSpecific": true,
+            "format": "{frequency}"
+        },
+        {
+            "type": "gpu",
+            "key": "VRAM",
+            "driverSpecific": true,
+            "format": "{dedicated-used} / {dedicated-total}"
+        },
+        {
+            "type": "gpu",
+            "key": "Driver",
+            "format": "{driver}"
+        },
+        {
+            "type": "vulkan",
+            "key": "Vulkan",
+            "format": "{api-version}"
+        },
+        {
+            "type": "opengl",
+            "key": "OpenGL",
+            "format": "{version}"
+        },
+        { "type": "custom", "key": " ", "format": "@@END@@" },
+
+        // 6. Memory & Storage
+        { "type": "custom", "key": " ", "format": "@@BOX:white:Mem & Storage@@" },
+        {
+            "type": "memory",
+            "key": "RAM",
+            "format": "{used} / {total} ({percentage})"
+        },
+        {
+            "type": "swap",
+            "key": "Swap",
+            "format": "{used} / {total} ({percentage})"
+        },
+        {
+            "type": "disk",
+            "key": "{mountpoint}",
+            "hideFS": "swap",
+            "format": "{size-used} / {size-total} ({size-percentage})"
+        },
+        {
+            "type": "diskio",
+            "key": "IO ({name})",
+            "format": "R: {size-read} | W: {size-written}"
+        },
+        { "type": "custom", "key": " ", "format": "@@END@@" },
+
+        // 7. Network
+        {
+            "type": "localip",
+            "key": " ",
+            "defaultRouteOnly": true,
+            "format": "@@BOX:magenta:{ifname}@@"
+        },
+        {
+            "type": "localip",
+            "key": "IP",
+            "showPrefixLen": false,
+            "defaultRouteOnly": true
+        },
+        {
+            "type": "netio",
+            "key": "IO",
+            "defaultRouteOnly": true,
+            "format": "↓ {rx-size} | ↑ {tx-size}"
+        },
+        { "type": "custom", "key": " ", "format": "@@END@@" },
+
+        // 8. Devices
+        { "type": "custom", "key": " ", "format": "@@BOX:cyan:Devices@@" },
+        {
+            "type": "command",
+            "key": " ",
+            "text": "python3 - << 'EOF'\nimport csv, glob, json, re, subprocess\n\nout, seen = [], set()\ndef add(s):\n    s = re.sub(r'\\s+', ' ', (s or '')).strip()\n    if s and s.lower() not in seen:\n        seen.add(s.lower())\n        out.append(s)\n\nfor edid in sorted(glob.glob('/sys/class/drm/card*-*/edid')):\n    try:\n        b = open(edid, 'rb').read()\n        for off in (54, 72, 90, 108):\n            if b[off:off+5] == b'\\x00\\x00\\x00\\xfc\\x00':\n                add(b[off+5:off+18].split(b'\\n')[0].decode('ascii', 'ignore'))\n    except Exception:\n        pass\n\ntry:\n    ff = json.loads(subprocess.check_output(['fastfetch', '-s', 'display:keyboard:mouse:gamepad:bluetooth:camera', '--format', 'json'], stderr=subprocess.DEVNULL))\n    for m in ff:\n        res = m.get('result')\n        for r in (res if isinstance(res, list) else [res]):\n            if not isinstance(r, dict):\n                continue\n            name = r.get('name') or r.get('product') or r.get('model') or ''\n            if m.get('type') == 'Display' and any(name.lower() in x.lower() for x in out):\n                continue\n            add(name)\nexcept Exception:\n    pass\n\ntry:\n    pci = subprocess.check_output(['lspci', '-mm'], text=True, stderr=subprocess.DEVNULL)\n    for row in csv.reader(pci.splitlines(), delimiter=' '):\n        if len(row) >= 4 and row[1].startswith(('01', '02', '04')):\n            dev = row[5] if len(row) >= 6 and row[5] and not row[5].lower().startswith(('device', 'subsystem')) else row[3]\n            add(re.sub(r'\\s*\\[[^\\]]+\\]', '', dev))\nexcept Exception:\n    pass\n\nprint(', '.join(out) if out else 'None')\nEOF"
+        },
+        { "type": "custom", "key": " ", "format": "@@END@@" }
+    ]
+}

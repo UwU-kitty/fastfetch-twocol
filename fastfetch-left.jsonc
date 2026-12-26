@@ -1,0 +1,95 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "none"
+    },
+    "display": {
+        "separator": ": ",
+        "size": {
+            "binaryPrefix": "iec"
+        }
+    },
+    "modules": [
+        // 1. System
+        { "type": "custom", "key": " ", "format": "@@BOX:cyan:System@@" },
+        { "type": "os" },
+        {
+            "type": "disk",
+            "key": "OS Age",
+            "folders": "/",
+            "format": "{days}d ({create-time})"
+        },
+        {
+            "type": "kernel",
+            "format": "{release}"
+        },
+        {
+            "type": "initsystem",
+            "key": "Init"
+        },
+        {
+            "type": "uptime",
+            "format": "{?days}{days}d {?}{hours}h {minutes}m"
+        },
+        {
+            "type": "processes",
+            "key": "Procs",
+            "format": "{result}"
+        },
+        {
+            "type": "packages",
+            "key": "Pkgs"
+        },
+        {
+            "type": "command",
+            "key": "FF",
+            "text": "ver=$(fastfetch -v | awk '{print $2}'); dir=/etc/xdg/fastfetch; [ -d ~/.config/fastfetch ] && dir=~/.config/fastfetch; active=$(grep -v '@@' \"$dir/fastfetch-left.jsonc\" \"$dir/fastfetch-right.jsonc\" 2>/dev/null | grep -c '\"type\"'); total=$(fastfetch --list-modules | wc -l); printf '%s (%s/%s)' \"$ver\" \"$active\" \"$total\""
+        },
+        { "type": "custom", "key": " ", "format": "@@END@@" },
+
+        // 2. Terminal
+        { "type": "custom", "key": " ", "format": "@@BOX:magenta:Term@@" },
+        {
+            "type": "terminal",
+            "key": "Term"
+        },
+        {
+            "type": "shell",
+            "key": "Shell"
+        },
+        {
+            "type": "terminalfont",
+            "key": "Font",
+            "format": "{name}"
+        },
+        { "type": "custom", "key": " ", "format": "@@END@@" },
+
+        // 3. Desktop & Theme
+        { "type": "custom", "key": " ", "format": "@@BOX:white:DE & Theme@@" },
+        {
+            "type": "lm",
+            "key": "LM"
+        },
+        {
+            "type": "de",
+            "key": "DE"
+        },
+        {
+            "type": "wm",
+            "key": "WM"
+        },
+        {
+            "type": "wmtheme",
+            "key": "Theme"
+        },
+        {
+            "type": "icons",
+            "format": "{icons1}"
+        },
+        { "type": "cursor" },
+        { "type": "custom", "key": " ", "format": "@@END@@" },
+
+        // Палитра цветов
+        { "type": "custom", "key": " ", "format": "@@COLORS@@" }
+    ]
+}
